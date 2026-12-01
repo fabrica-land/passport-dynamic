@@ -59,6 +59,14 @@ project.package.addPackageResolutions(
   'proxy-addr@2.0.8',
   'tar@7.5.24',
 );
+const upgradeWorkflow = project.github.tryFindWorkflow('upgrade-main');
+if (!upgradeWorkflow) {
+  throw new Error('Expected projen upgrade-main workflow');
+}
+upgradeWorkflow.file.addOverride('jobs.pr.permissions', {
+  'contents': 'write',
+  'pull-requests': 'write',
+});
 project.synth();
 // Patch generated YAML here so every projen run preserves the CA checks.
 const YAML = require(require.resolve('yaml', { paths: [require.resolve('projen')] }));
