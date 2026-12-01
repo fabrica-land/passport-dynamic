@@ -53,7 +53,7 @@ for (const [action, [sha]] of Object.entries(artifactPins)) {
   project.github.actions.set(action, `${action}@${sha}`);
 }
 project.package.addPackageResolutions(
-  'cross-spawn@7.1.0',
+  'cross-spawn@7.1.1',
   'form-data@4.0.6',
   'handlebars@4.7.10',
   'proxy-addr@2.0.8',
