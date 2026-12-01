@@ -108,6 +108,11 @@
       "type": "build"
     },
     {
+      "name": "cross-spawn",
+      "version": "7.1.0",
+      "type": "override"
+    },
+    {
       "name": "jsonwebtoken",
       "version": "^9.0.2",
       "type": "runtime"

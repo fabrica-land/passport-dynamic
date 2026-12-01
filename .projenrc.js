@@ -49,6 +49,7 @@ const artifactPins = {
 for (const [action, [sha]] of Object.entries(artifactPins)) {
   project.github.actions.set(action, `${action}@${sha}`);
 }
+project.package.addPackageResolutions('cross-spawn@7.1.0');
 project.synth();
 // Patch generated YAML here so every projen run preserves the CA checks.
 const YAML = require(require.resolve('yaml', { paths: [require.resolve('projen')] }));
