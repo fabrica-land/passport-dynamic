@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { typescript } = require('projen');
+const { github, typescript } = require('projen');
 const project = new typescript.TypeScriptProject({
   defaultReleaseBranch: 'main',
   name: '@dynamic-labs/passport-dynamic',
@@ -22,12 +22,15 @@ const project = new typescript.TypeScriptProject({
     'passport',
   ] /* Build dependencies for this module. */,
   // packageName: undefined,  /* The "name" in package.json. */
-  releaseToNpm: true,
+  releaseToNpm: false,
   repository: 'https://github.com/dynamic-labs/passport-dynamic.git',
   npmDistTag: 'latest',
   npmRegistryUrl: 'https://registry.npmjs.org',
   packageManager: 'npm',
   workflowNodeVersion: '24.22.3',
+  projenCredentials: github.GithubCredentials.fromPersonalAccessToken({
+    secret: 'GITHUB_TOKEN',
+  }),
 });
 
 // Keep the CA checks in the generator so self-mutation preserves them.
@@ -40,7 +43,7 @@ const workflowJobs = {
   'build': ['build', 'self-mutation'],
   'pull-request-lint': ['validate'],
   'upgrade-main': ['upgrade', 'pr'],
-  'release': ['release', 'release_github', 'release_npm'],
+  'release': ['release', 'release_github'],
 };
 const artifactPins = {
   'actions/upload-artifact': ['ea165f8d65b6e75b540449e92b4886f43607fa02', 'v4.6.2'],
@@ -49,7 +52,21 @@ const artifactPins = {
 for (const [action, [sha]] of Object.entries(artifactPins)) {
   project.github.actions.set(action, `${action}@${sha}`);
 }
-project.package.addPackageResolutions('cross-spawn@7.1.1');
+project.package.addPackageResolutions(
+  'cross-spawn@7.1.1',
+  'form-data@4.0.6',
+  'handlebars@4.7.10',
+  'proxy-addr@2.0.8',
+  'tar@7.5.24',
+);
+const upgradeWorkflow = project.github.tryFindWorkflow('upgrade-main');
+if (!upgradeWorkflow) {
+  throw new Error('Expected projen upgrade-main workflow');
+}
+upgradeWorkflow.file.addOverride('jobs.pr.permissions', {
+  'contents': 'write',
+  'pull-requests': 'write',
+});
 project.synth();
 // Patch generated YAML here so every projen run preserves the CA checks.
 const YAML = require(require.resolve('yaml', { paths: [require.resolve('projen')] }));
